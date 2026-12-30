@@ -18,7 +18,7 @@ namespace miit::publishing
          *  @param discipline Название дисциплины.
          */
         MethodicalGuide(const std::string& title, const std::vector<Author>& authors,
-            int year, int month, const std::string& discipline);
+            const int year, const int month, const std::string& discipline);
 
         /** @brief Получить вид издания. */
         PublicationType getType() const override;

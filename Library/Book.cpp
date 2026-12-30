@@ -4,7 +4,7 @@
 namespace miit::publishing
 {
     Book::Book(const std::string& title, const std::vector<Author>& authors,
-        int year, int month, const std::string& isbn)
+        const int year, const int month, const std::string& isbn)
         : Publication(title, authors, year, month), isbn(isbn)
     {
         if (isbn.empty())

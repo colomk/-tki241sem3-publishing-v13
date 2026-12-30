@@ -3,7 +3,7 @@
 
 namespace miit::publishing
 {
-    Author::Author(std::size_t id, const std::string& fullName,
+    Author::Author(const std::size_t id, const std::string& fullName,
         const std::string& position, const std::string& department,
         const std::string& institute, const std::string& university)
         : id(id), fullName(fullName), position(position),

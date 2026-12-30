@@ -18,7 +18,7 @@ namespace miit::publishing
          *  @param isbn ISBN.
          */
         Book(const std::string& title, const std::vector<Author>& authors,
-            int year, int month, const std::string& isbn);
+            const int year, const int month, const std::string& isbn);
 
         /** @brief Получить вид издания. */
         PublicationType getType() const override;

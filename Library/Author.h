@@ -24,7 +24,7 @@ namespace miit::publishing
          *  @param institute Институт.
          *  @param university Университет.
          */
-        Author(std::size_t id, const std::string& fullName,
+        Author(const std::size_t id, const std::string& fullName,
             const std::string& position, const std::string& department,
             const std::string& institute, const std::string& university);
 

@@ -4,7 +4,7 @@
 namespace miit::publishing
 {
     Journal::Journal(const std::string& title, const std::vector<Author>& authors,
-        int year, int month, int issue)
+        const int year, const int month, const int issue)
         : Publication(title, authors, year, month), issue(issue)
     {
         if (issue <= 0)

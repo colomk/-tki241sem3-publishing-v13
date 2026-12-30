@@ -9,7 +9,7 @@ namespace miit::publishing
         constexpr int monthsInYear = 12;
     }
 
-    std::string publicationTypeName(PublicationType type)
+    std::string publicationTypeName(const PublicationType type)
     {
         switch (type)
         {
@@ -22,7 +22,7 @@ namespace miit::publishing
     }
 
     Publication::Publication(const std::string& title,
-        const std::vector<Author>& authors, int year, int month)
+        const std::vector<Author>& authors, const int year, const int month)
         : title(title), authors(authors), year(year), month(month)
     {
         if (title.empty() || authors.empty() || year <= 0 ||
@@ -46,7 +46,7 @@ namespace miit::publishing
     int Publication::getYear() const { return year; }
     int Publication::getMonth() const { return month; }
 
-    bool Publication::hasAuthor(std::size_t authorId) const
+    bool Publication::hasAuthor(const std::size_t authorId) const
     {
         for (const auto& author : authors)
         {

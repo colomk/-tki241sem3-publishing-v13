@@ -18,7 +18,7 @@ namespace miit::publishing
          *  @param issue Номер выпуска.
          */
         Journal(const std::string& title, const std::vector<Author>& authors,
-            int year, int month, int issue);
+            const int year, const int month, const int issue);
 
         /** @brief Получить вид издания. */
         PublicationType getType() const override;

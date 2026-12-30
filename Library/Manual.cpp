@@ -4,7 +4,7 @@
 namespace miit::publishing
 {
     Manual::Manual(const std::string& title, const std::vector<Author>& authors,
-        int year, int month, const std::string& audience)
+        const int year, const int month, const std::string& audience)
         : Publication(title, authors, year, month), audience(audience)
     {
         if (audience.empty())

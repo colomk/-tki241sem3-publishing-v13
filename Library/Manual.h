@@ -18,7 +18,7 @@ namespace miit::publishing
          *  @param audience Для кого предназначено пособие.
          */
         Manual(const std::string& title, const std::vector<Author>& authors,
-            int year, int month, const std::string& audience);
+            const int year, const int month, const std::string& audience);
 
         /** @brief Получить вид издания. */
         PublicationType getType() const override;

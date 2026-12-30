@@ -4,10 +4,8 @@
 #include "MethodicalGuide.h"
 #include "Manual.h"
 #include <iostream>
-#include <memory>
 #include <stdexcept>
 #include <type_traits>
-#include <utility>
 
 using namespace miit::publishing;
 
@@ -15,12 +13,31 @@ namespace
 {
     std::size_t passed = 0;
     std::size_t failed = 0;
+
+    /** @brief Данные для тестов; издания живут дольше каталога. */
+    struct TestData
+    {
+        const Author a{1, "Author A", "Teacher", "CS", "IT", "University"};
+        const Author b{2, "Author B", "Student", "CS", "IT", "University"};
+        const Author c{3, "Author C", "Teacher", "Math", "Engineering", "University"};
+
+        const Book first{"First", {a, b}, 2026, 1, "A001"};
+        const Journal second{"Second", {c}, 2026, 3, 1};
+        const MethodicalGuide third{"Third", {b, c}, 2026, 4, "CS"};
+        const Manual fourth{"Fourth", {c}, 2026, 8, "Students"};
+        const Book fifth{"Fifth", {a}, 2025, 12, "A002"};
+        const Manual sixth{"Sixth", {a, b}, 2026, 11, "Students"};
+
+        PublishingHouse house;
+
+        TestData();
+        TestData(const TestData&) = delete;
+        TestData& operator=(const TestData&) = delete;
+    };
 }
 
 /** @brief Проверить условие теста. */
-void check(bool condition, const char* name);
-/** @brief Создать каталог с известными данными для тестов. */
-PublishingHouse makeHouse();
+void check(const bool condition, const char* const name);
 /** @brief Проверить наследование и сведения об изданиях. */
 void testPublications();
 /** @brief Проверить поиск работ и авторов. */
@@ -41,7 +58,7 @@ int main()
     return failed == 0 ? 0 : 1;
 }
 
-void check(bool condition, const char* name)
+void check(const bool condition, const char* const name)
 {
     if (condition)
     {
@@ -55,31 +72,20 @@ void check(bool condition, const char* name)
     }
 }
 
-PublishingHouse makeHouse()
+TestData::TestData()
 {
-    const Author a(1, "Author A", "Teacher", "CS", "IT", "University");
-    const Author b(2, "Author B", "Student", "CS", "IT", "University");
-    const Author c(3, "Author C", "Teacher", "Math", "Engineering", "University");
-
-    PublishingHouse house;
-    house.addPublication(std::make_unique<Book>("First",
-        std::vector<Author>{a, b}, 2026, 1, "A001"));
-    house.addPublication(std::make_unique<Journal>("Second",
-        std::vector<Author>{c}, 2026, 3, 1));
-    house.addPublication(std::make_unique<MethodicalGuide>("Third",
-        std::vector<Author>{b, c}, 2026, 4, "CS"));
-    house.addPublication(std::make_unique<Manual>("Fourth",
-        std::vector<Author>{c}, 2026, 8, "Students"));
-    house.addPublication(std::make_unique<Book>("Fifth",
-        std::vector<Author>{a}, 2025, 12, "A002"));
-    house.addPublication(std::make_unique<Manual>("Sixth",
-        std::vector<Author>{a, b}, 2026, 11, "Students"));
-    return house;
+    house.addPublication(&first);
+    house.addPublication(&second);
+    house.addPublication(&third);
+    house.addPublication(&fourth);
+    house.addPublication(&fifth);
+    house.addPublication(&sixth);
 }
 
 void testPublications()
 {
-    auto house = makeHouse();
+    TestData data;
+    PublishingHouse& house = data.house;
     const auto& publications = house.getPublications();
 
     check(std::is_abstract<Publication>::value, "Abstract Publication");
@@ -106,7 +112,8 @@ void testPublications()
 
 void testSearch()
 {
-    const auto house = makeHouse();
+    const TestData data;
+    const PublishingHouse& house = data.house;
     const auto byAuthor = house.findByAuthor(2);
     check(byAuthor.size() == 3 && byAuthor[0]->getTitle() == "First" &&
         byAuthor[1]->getTitle() == "Third" && byAuthor[2]->getTitle() == "Sixth",
@@ -118,7 +125,7 @@ void testSearch()
     check(house.findByType(PublicationType::Manual).size() == 2, "Manual filter");
     check(house.getAuthors().size() == 3, "Authors without duplicates");
 
-    const Author* author = house.findAuthor(2);
+    const Author* const author = house.findAuthor(2);
     check(author != nullptr && author->getFullName() == "Author B" &&
         author->getPosition() == "Student" && author->getDepartment() == "CS" &&
         author->getInstitute() == "IT" && author->getUniversity() == "University",
@@ -130,7 +137,8 @@ void testSearch()
 
 void testStatistics()
 {
-    const auto house = makeHouse();
+    const TestData data;
+    const PublishingHouse& house = data.house;
     check(house.getOrganizations(OrganizationLevel::Department) ==
         std::vector<std::string>{"CS", "Math"}, "Departments without duplicates");
     check(house.getOrganizations(OrganizationLevel::Institute) ==
@@ -166,7 +174,7 @@ void testErrors()
     bool thrown = false;
     try
     {
-        Book book("Invalid", {a}, 2026, 13, "A001");
+        const Book book("Invalid", {a}, 2026, 13, "A001");
     }
     catch (const std::invalid_argument&) { thrown = true; }
     check(thrown, "Invalid month");
@@ -174,7 +182,7 @@ void testErrors()
     thrown = false;
     try
     {
-        Book book("Invalid", {a, a}, 2026, 1, "A001");
+        const Book book("Invalid", {a, a}, 2026, 1, "A001");
     }
     catch (const std::invalid_argument&) { thrown = true; }
     check(thrown, "Repeated coauthor ID");
@@ -182,12 +190,13 @@ void testErrors()
     thrown = false;
     try
     {
-        Manual manual("Invalid", {}, 2026, 1, "Students");
+        const Manual manual("Invalid", {}, 2026, 1, "Students");
     }
     catch (const std::invalid_argument&) { thrown = true; }
     check(thrown, "Publication without authors");
 
-    auto house = makeHouse();
+    TestData data;
+    PublishingHouse& house = data.house;
     thrown = false;
     try
     {

@@ -18,7 +18,7 @@ namespace miit::publishing
      *  @param type Вид издания.
      *  @return Название вида издания.
      */
-    std::string publicationTypeName(PublicationType type);
+    std::string publicationTypeName(const PublicationType type);
 
     /** @brief Абстрактный базовый класс печатного издания. */
     class Publication
@@ -37,7 +37,7 @@ namespace miit::publishing
          *  @param month Месяц печати (1–12).
          */
         Publication(const std::string& title, const std::vector<Author>& authors,
-            int year, int month);
+            const int year, const int month);
 
         /** @brief Виртуальный деструктор базового класса. */
         virtual ~Publication();
@@ -55,7 +55,7 @@ namespace miit::publishing
          *  @param authorId Номер автора.
          *  @return true, если автор участвовал в работе.
          */
-        bool hasAuthor(std::size_t authorId) const;
+        bool hasAuthor(const std::size_t authorId) const;
 
         /** @brief Получить вид издания (реализуется наследником). */
         virtual PublicationType getType() const = 0;

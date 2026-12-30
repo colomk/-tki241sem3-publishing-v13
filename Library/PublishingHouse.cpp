@@ -1,7 +1,6 @@
 #include "PublishingHouse.h"
 #include <set>
 #include <stdexcept>
-#include <utility>
 
 namespace
 {
@@ -12,7 +11,7 @@ namespace
     constexpr int wholeYear = 0;
 
     /** @brief Получить организацию автора на выбранном уровне. */
-    const std::string& organizationName(const Author& author, OrganizationLevel level)
+    const std::string& organizationName(const Author& author, const OrganizationLevel level)
     {
         switch (level)
         {
@@ -26,50 +25,50 @@ namespace
 
 namespace miit::publishing
 {
-    void PublishingHouse::addPublication(std::unique_ptr<Publication> publication)
+    void PublishingHouse::addPublication(const Publication* const publication)
     {
-        if (!publication)
+        if (publication == nullptr)
         {
             throw std::invalid_argument("Пустой указатель на издание");
         }
         // Один и тот же ID должен обозначать одного автора во всех работах.
         for (const auto& author : publication->getAuthors())
         {
-            const Author* existing = findAuthor(author.getId());
+            const Author* const existing = findAuthor(author.getId());
             if (existing != nullptr && existing->toString() != author.toString())
             {
                 throw std::invalid_argument("ID автора уже используется с другими данными");
             }
         }
-        publications.push_back(std::move(publication));
+        publications.push_back(publication);
     }
 
-    const std::vector<std::unique_ptr<Publication>>& PublishingHouse::getPublications() const
+    const std::vector<const Publication*>& PublishingHouse::getPublications() const
     {
         return publications;
     }
 
-    std::vector<const Publication*> PublishingHouse::findByAuthor(std::size_t authorId) const
+    std::vector<const Publication*> PublishingHouse::findByAuthor(const std::size_t authorId) const
     {
         std::vector<const Publication*> result;
         for (const auto& publication : publications)
         {
             if (publication->hasAuthor(authorId))
             {
-                result.push_back(publication.get());
+                result.push_back(publication);
             }
         }
         return result;
     }
 
-    std::vector<const Publication*> PublishingHouse::findByType(PublicationType type) const
+    std::vector<const Publication*> PublishingHouse::findByType(const PublicationType type) const
     {
         std::vector<const Publication*> result;
         for (const auto& publication : publications)
         {
             if (publication->getType() == type)
             {
-                result.push_back(publication.get());
+                result.push_back(publication);
             }
         }
         return result;
@@ -92,7 +91,7 @@ namespace miit::publishing
         return result;
     }
 
-    const Author* PublishingHouse::findAuthor(std::size_t authorId) const
+    const Author* PublishingHouse::findAuthor(const std::size_t authorId) const
     {
         for (const auto& publication : publications)
         {
@@ -107,7 +106,7 @@ namespace miit::publishing
         return nullptr;
     }
 
-    std::vector<std::string> PublishingHouse::getOrganizations(OrganizationLevel level) const
+    std::vector<std::string> PublishingHouse::getOrganizations(const OrganizationLevel level) const
     {
         std::set<std::string> names;
         for (const auto& author : getAuthors())
@@ -117,8 +116,8 @@ namespace miit::publishing
         return std::vector<std::string>(names.begin(), names.end());
     }
 
-    std::size_t PublishingHouse::countPublications(OrganizationLevel level,
-        const std::string& name, int year, int quarter) const
+    std::size_t PublishingHouse::countPublications(const OrganizationLevel level,
+        const std::string& name, const int year, const int quarter) const
     {
         if (year <= 0 || quarter < wholeYear || quarter > quartersInYear)
         {

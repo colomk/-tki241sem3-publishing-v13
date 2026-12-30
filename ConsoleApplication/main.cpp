@@ -4,7 +4,6 @@
 #include "MethodicalGuide.h"
 #include "Manual.h"
 #include <iostream>
-#include <memory>
 #include <stdexcept>
 #ifdef _WIN32
 #include <windows.h>
@@ -69,21 +68,28 @@ int main()
         const Author author3(3, "Сидорова Анна Олеговна", "Преподаватель",
             "Математика", "Инженерный", "Учебный университет");
 
-        // Каталог содержит коллекцию unique_ptr<Publication>.
-        // Добавляем объекты четырех конкретных классов-наследников.
+        // Объекты наследников создаются до каталога и живут дольше него.
+        const Book book1("Основы C++",
+            std::vector<Author>{author1, author2}, 2026, 1, "ISBN-демо-001");
+        const Journal journal("Вестник университета",
+            std::vector<Author>{author3}, 2026, 3, 1);
+        const MethodicalGuide guide("Лабораторные работы",
+            std::vector<Author>{author2, author3}, 2026, 4, "Программирование");
+        const Manual manual1("Основы алгебры",
+            std::vector<Author>{author3}, 2026, 8, "Студенты 2 курса");
+        const Book book2("Алгоритмы",
+            std::vector<Author>{author1}, 2025, 12, "ISBN-демо-002");
+        const Manual manual2("Практикум по C++",
+            std::vector<Author>{author1, author2}, 2026, 11, "Студенты 2 курса");
+
+        // Каталог содержит указатели на базовый тип const Publication*.
         PublishingHouse house;
-        house.addPublication(std::make_unique<Book>("Основы C++",
-            std::vector<Author>{author1, author2}, 2026, 1, "ISBN-демо-001"));
-        house.addPublication(std::make_unique<Journal>("Вестник университета",
-            std::vector<Author>{author3}, 2026, 3, 1));
-        house.addPublication(std::make_unique<MethodicalGuide>("Лабораторные работы",
-            std::vector<Author>{author2, author3}, 2026, 4, "Программирование"));
-        house.addPublication(std::make_unique<Manual>("Основы алгебры",
-            std::vector<Author>{author3}, 2026, 8, "Студенты 2 курса"));
-        house.addPublication(std::make_unique<Book>("Алгоритмы",
-            std::vector<Author>{author1}, 2025, 12, "ISBN-демо-002"));
-        house.addPublication(std::make_unique<Manual>("Практикум по C++",
-            std::vector<Author>{author1, author2}, 2026, 11, "Студенты 2 курса"));
+        house.addPublication(&book1);
+        house.addPublication(&journal);
+        house.addPublication(&guide);
+        house.addPublication(&manual1);
+        house.addPublication(&book2);
+        house.addPublication(&manual2);
 
         std::cout << "Издательство. Вариант 13\nДемонстрационные данные:\n";
         // Обход коллекции базового типа, вызов виртуального метода.
@@ -111,7 +117,7 @@ int main()
                     break;
                 case Menu::AuthorInfo:
                 {
-                    const Author* author = house.findAuthor(chooseAuthor(house));
+                    const Author* const author = house.findAuthor(chooseAuthor(house));
                     if (author != nullptr)
                     {
                         std::cout << author->toString() << '\n';
