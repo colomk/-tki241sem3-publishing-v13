@@ -1,0 +1,29 @@
+#pragma once
+#include "Publication.h"
+
+namespace miit::publishing
+{
+    /** @brief Учебное пособие — наследник базового класса Publication. */
+    class Manual : public Publication
+    {
+    private:
+        std::string audience;
+
+    public:
+        /** @brief Создать издание.
+         *  @param title Название.
+         *  @param authors Список авторов.
+         *  @param year Год печати.
+         *  @param month Месяц печати.
+         *  @param audience Для кого предназначено пособие.
+         */
+        Manual(const std::string& title, const std::vector<Author>& authors,
+            const int year, const int month, const std::string& audience);
+
+        /** @brief Получить вид издания. */
+        PublicationType getType() const override;
+
+        /** @brief Получить дополнительные сведения. */
+        std::string getDetails() const override;
+    };
+}
